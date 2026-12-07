@@ -18,3 +18,6 @@
 *.webp binary
 *.woff binary
 *.woff2 binary
+# The OEM arrow icons are copies of the platform's own files, kept byte for
+# byte so cms-paths.js can say they are the same file (Hyundai's is CRLF).
+demo/img/icons/*.svg -text

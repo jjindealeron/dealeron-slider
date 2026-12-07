@@ -1143,6 +1143,14 @@
         '--main-color': '#282828',
         css: '.heading-lg{font-family:"Cadillac Gothic Wide",sans-serif;font-size:32px;font-weight:400;line-height:1.1;text-transform:uppercase;letter-spacing:0.15em}.btn{font-weight:400;text-transform:uppercase;border-radius:0;transition:background-color 200ms linear,color 200ms linear,border-color 200ms linear}.btn-lg{padding:14px 32px;font-size:14px;line-height:1.3333}.btn-cta{color:#000;background-color:transparent;border-color:#000}.bg-main .btn-cta{color:#fff;background-color:transparent;border-color:#fff}.bg-main .btn-cta:hover,.bg-main .btn-cta:focus{color:#282828;background-color:#fff;border-color:#fff}',
       },
+      // The bar's own arrow (2026-12-07): the brand's long thin chevron,
+      // /static/brand-cadillac/icons/icon-chevron-right-white.svg (the demo's
+      // copy is byte-identical), mirrored for the previous arrow, as the live
+      // rule's scaleX(-1) draws it. 22px across in the 22px slick button and
+      // 30.6px tall at the file's 18:25 - 1.5714em by 2.1825em of the 14px
+      // body. Painted in Arrow colour, which already holds the live 75% white
+      // and its full-white hover.
+      arrow: { icon: 'img/icons/cadillac-chevron-right-white.svg', width: '1.5714em', height: '2.1825em' },
       source: 'cadillacdemo1.dealeron.com, 2026-09-14',
     },
     // The CDJR family's codes (2026-11-05,
@@ -1872,6 +1880,11 @@
       // heading. GenesisSansHead, the tabs' and names' face, has no knob.
       font: { family: 'GenesisSansText', css: 'https://cdn.dealeron.com/assets/fonts/genesis/fonts.min.css' },
       theme: { css: '.h1{font-family:GenesisSansHead,Arial,Helvetica,sans-serif;font-size:36px;font-weight:400;line-height:1.1;letter-spacing:1px;color:#333}' },
+      // The bar's own arrows (2026-12-07): a pair of files, not one mirrored -
+      // /static/brand-genesis/svg/chevron-{right,left}-bold.svg, the demo's
+      // copies byte-identical - drawn black as the files are, at 20px square
+      // (1.4286em of the 14px body); the tabbed bar already draws no disc.
+      arrow: { icon: 'img/icons/genesis-chevron-right-bold.svg', prev: 'img/icons/genesis-chevron-left-bold.svg', width: '1.4286em', height: '1.4286em', color: 'own' },
       source: 'genesisdemo1.dealeron.com, 2026-11-03',
     },
     // `genesis-non-ev-model-bar-tabbed`: Genesis's tabbed bar without its
@@ -1927,6 +1940,8 @@
           },
         },
       },
+      // Genesis's arrows: the code's own file carries the same slick rules.
+      arrow: { icon: 'img/icons/genesis-chevron-right-bold.svg', prev: 'img/icons/genesis-chevron-left-bold.svg', width: '1.4286em', height: '1.4286em', color: 'own' },
       source: 'genesisdemo1.dealeron.com, the code file drawn in place of its bar, 2026-11-06',
     },
     honda: {
@@ -2192,6 +2207,13 @@
       font: { family: 'HyundaiSansHead-Regular', css: 'https://cdn.dealeron.com/assets/fonts/hyundai/fonts.min.css' },
       // PREVIEW ONLY: hyundaidemo1's bg-main, so the band draws on brands.html.
       theme: { '--main-color': '#1f1f21' },
+      // The bar's own arrow (2026-12-07): /static/brand-hyundai/Homepage/
+      // model-bar/hyundai-arrow-right-white.svg (the demo's copy is
+      // byte-identical), mirrored for the previous arrow as the live rule's
+      // scaleX(-1) does. The live slick button is 20px wide and the file
+      // 16:28, so 20px by 35px - 1.4286em by 2.5em of the 14px body - in
+      // Arrow colour, which already holds the live 75% white.
+      arrow: { icon: 'img/icons/hyundai-arrow-right-white.svg', width: '1.4286em', height: '2.5em' },
       source: 'hyundaidemo1.dealeron.com, 2026-11-03',
     },
     // `infiniti-model-bar-v2` on infinitidemo1, measured 2026-11-06

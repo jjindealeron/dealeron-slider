@@ -13,6 +13,9 @@
 // serve from an unrelated dealer domain like everything else here.
 
 // 326 pairs: 318 byte-proved, 8 name-matched (the chrome-*.webp group above).
+// 2026-12-07: 4 more by hand, the arrow icons three presets draw (Cadillac, Hyundai, Genesis's
+// pair), read through toCmsCss() rather than toCms(): fetched from each brand's demo, proved
+// byte-identical from acurademo1, and served from hondademo1 as well.
 // 2026-11-06, later: 42 more by hand (Volkswagen's ten model-bar cutouts, five Alfa Romeo backdrop
 // photos, Toyota Tabs v3's twenty-seven model photos), and Alfa's Tonale cutout moved to the 2026 file
 // live serves, each proved byte-identical from acurademo1 and hondademo1.
@@ -408,5 +411,9 @@ globalThis.CARGO = Object.assign(globalThis.CARGO || {}, {
     'oem/toyota/photos/2026-4runner.jpg': '/static/brand-toyota/Homepage/model-bar/2026/picture-based/2026-4runner.jpg',
     'oem/toyota/photos/2027-toyota-crown-signia.jpg': '/static/brand-toyota/Homepage/model-bar/2027/picture-based/2027-toyota-crown-signia.jpg',
     'oem/toyota/photos/2026-sequoia.jpg': '/static/brand-toyota/Homepage/model-bar/2026/picture-based/2026-sequoia.jpg',
+    'icons/cadillac-chevron-right-white.svg': '/static/brand-cadillac/icons/icon-chevron-right-white.svg',
+    'icons/hyundai-arrow-right-white.svg': '/static/brand-hyundai/Homepage/model-bar/hyundai-arrow-right-white.svg',
+    'icons/genesis-chevron-right-bold.svg': '/static/brand-genesis/svg/chevron-right-bold.svg',
+    'icons/genesis-chevron-left-bold.svg': '/static/brand-genesis/svg/chevron-left-bold.svg',
   },
 });

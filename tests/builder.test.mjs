@@ -532,6 +532,65 @@ test.describe('the pasted block on a hostile host page', () => {
     assert.equal(await rowByLabel(page, 'Space between rows').count(), 0, 'one row and still a Space between rows setting');
   });
 
+  // 2026-12-07: an OEM's own arrow, for any brand and any pattern. The engine
+  // draws one chevron; Cadillac, Hyundai and Genesis draw their own. The
+  // icon is a per-slider rule in the copied CSS (no engine change), from SVG
+  // code or an address, mirrored for the previous arrow unless one is given,
+  // and a preset's icon ships as the platform path, never the demo's copy.
+  test("an arrow's own icon: SVG code or an address, mirrored, and gone again when cleared", async () => {
+    await pick(page, 'modelbar');
+    const before = (await copyParts(page)).css;
+    assert.equal(await rowByLabel(page, 'Previous arrow icon').count(), 0, 'icon settings shown before there is an icon');
+    // Font Awesome's angle-right, pasted the way a designer copies it: no xmlns.
+    await setField(
+      page,
+      'Arrow icon',
+      '<svg viewBox="0 0 256 512"><path d="M224.3 273l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.6c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6 0-33.9L54.3 103c9.4-9.4 24.6-9.4 33.9 0l136 136c9.5 9.4 9.5 24.6.1 34z"/></svg>',
+    );
+    assert.equal(await rowByLabel(page, 'Previous arrow icon').count(), 1, 'no previous-icon setting once there is an icon');
+    await setField(page, 'Icon width', '0.75em');
+    const p = await copyParts(page);
+    assert.match(p.css, /\.dos-arrow svg \{ display: none; \}/, 'the engine chevron is not hidden');
+    assert.match(p.css, /mask: url\("data:image\/svg\+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww\.w3\.org%2F2000%2Fsvg%22/, 'the pasted SVG is not a data URI with its xmlns');
+    assert.match(p.css, /inline-size: 0\.75em;/, 'the icon width does not ship');
+    await host.setContent(hostHtml({ ...engine, css: p.css, html: p.html, js: p.js, box: 900 }), { waitUntil: 'load' });
+    await host.waitForTimeout(150);
+    const drawn = await host.evaluate(() =>
+      ['next', 'prev'].map((s) => {
+        const a = document.querySelector(`.dos-arrow--${s}`);
+        const b = getComputedStyle(a, '::before');
+        return { svg: getComputedStyle(a.querySelector('svg')).display, w: parseFloat(b.width), mask: b.maskImage.slice(0, 23), transform: b.transform };
+      }),
+    );
+    assert.deepEqual(
+      drawn.map((d) => [d.svg, d.mask]),
+      [
+        ['none', 'url("data:image/svg+xml'],
+        ['none', 'url("data:image/svg+xml'],
+      ],
+      'the icon is not what either arrow draws',
+    );
+    assert.ok(drawn[0].w > 4, `the icon has no width: ${drawn[0].w}`);
+    assert.equal(drawn[1].transform, 'matrix(-1, 0, 0, 1, 0, 0)', 'the previous arrow does not mirror the next icon');
+
+    // Not an icon: nothing ships, and the field says why.
+    await setField(page, 'Arrow icon', 'banana');
+    assert.doesNotMatch((await copyParts(page)).css, /\.dos-arrow/, 'a value that is no icon still shipped an arrow rule');
+    await setField(page, 'Arrow icon', '');
+    assert.equal((await copyParts(page)).css, before, 'clearing the icon left the snippet changed');
+
+    // Cadillac's preset: its own icon, at the platform path.
+    await page.fill('#wb-oldcode-in', 'cadillac-model-bar');
+    await page.press('#wb-oldcode-in', 'Enter');
+    await stageReady(page);
+    const cad = (await copyParts(page)).css;
+    assert.match(cad, /mask: url\("\/static\/brand-cadillac\/icons\/icon-chevron-right-white\.svg"\)/, 'Cadillac does not ship its own arrow');
+    assert.doesNotMatch(cad, /img\/icons\//, "the copy carries the demo's copy of the icon");
+    await page.click('#wb-variants button[data-brand=""]');
+    await stageReady(page);
+    assert.doesNotMatch((await copyParts(page)).css, /dos-arrow::before/, 'Default kept the preset arrow');
+  });
+
   // 2026-11-06: Volkswagen gives every model its own plate colour, so the
   // tile's picture can carry one as a custom property in a style attribute.
   // A style attribute is markup, so only a colour may reach it: a value that
