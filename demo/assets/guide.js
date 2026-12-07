@@ -139,6 +139,13 @@
       'Your own glyph instead of the chevron',
       '.my-slider .dos-arrow svg { display: none; }\n.my-slider .dos-arrow--prev::before { content: "‹"; }\n.my-slider .dos-arrow--next::before { content: "›"; }',
     ],
+    [
+      // What the builder's Arrow icon setting writes (2026-12-07), shown here
+      // so a slider pasted before it, or written by hand, can have it too.
+      // Cadillac's own file, which every dealer domain serves.
+      "An OEM's own icon file, mirrored for the previous arrow (the builder's Arrow icon setting writes this)",
+      '.my-slider .dos-arrow svg { display: none; }\n.my-slider .dos-arrow::before {\n  content: "";\n  inline-size: 1.5714em;\n  block-size: 2.1825em;\n  background: currentcolor;\n  mask: url("/static/brand-cadillac/icons/icon-chevron-right-white.svg") center / contain no-repeat;\n}\n.my-slider .dos-arrow--prev::before { transform: scale(-1, 1); }',
+    ],
   ];
 
   // Deliberately a recipe rather than a builder field. Legible text over a

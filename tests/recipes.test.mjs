@@ -117,6 +117,26 @@ test.describe('every arrow recipe the Reference publishes still works', () => {
     const next = await arrow('.dos-arrow--next');
     assert.match(next.glyph, /›/, `the next arrow got the wrong glyph (${next.glyph})`);
   });
+
+  // 2026-12-07: what the builder's Arrow icon setting writes. The file does
+  // not load on the test host; the rule is what is checked - the icon is the
+  // mask on both arrows, and the previous one is the next one mirrored.
+  test("an OEM's own icon file", async () => {
+    await withRecipe(recipes.find(([n]) => /icon file/i.test(n))[1]);
+    const got = await host.evaluate(() =>
+      ['prev', 'next'].map((s) => {
+        const a = document.querySelector(`.dos-arrow--${s}`);
+        const b = getComputedStyle(a, '::before');
+        return { svg: getComputedStyle(a.querySelector('svg')).display, mask: b.maskImage, transform: b.transform };
+      }),
+    );
+    for (const g of got) {
+      assert.equal(g.svg, 'none', 'the built-in chevron is still drawn');
+      assert.match(g.mask, /icon-chevron-right-white\.svg/, `the icon is not the mask (${g.mask})`);
+    }
+    assert.equal(got[0].transform, 'matrix(-1, 0, 0, 1, 0, 0)', 'the previous arrow is not the icon mirrored');
+    assert.equal(got[1].transform, 'none', 'the next arrow is mirrored too');
+  });
 });
 
 // F098: a visible "3 / 12" counter is the hidden status region unhidden, which

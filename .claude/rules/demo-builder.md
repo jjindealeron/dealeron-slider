@@ -167,6 +167,23 @@ Custom CSS, not the code's (re-read with the block removed). The tile's pill ste
 the theme's values reach the preview only through the preset's `theme.css`. A preset's `cta` puts
 its words on every row.
 
+**An arrow can be an OEM's own icon, for any brand and any pattern** (2026-12-07, James: "not a
+Cadillac problem"). The engine draws one chevron; Cadillac and Hyundai draw one long thin file
+mirrored, Genesis a left/right pair, Kia a Font Awesome glyph. `ARROW_WORDS` in `workbench.js` holds
+the icon (SVG code or an address), an optional previous icon, its width and height, and whether it
+paints in Arrow colour (a `mask` in `currentcolor`, the default, so the colour and hover knobs still
+work) or its own colours. `arrowIconCss()` writes it as a per-slider rule in the snippet, the way
+the dot rules are: the engine and `dist/` are untouched (the engine had 42 B of budget left) and no
+slider already live changes. SVG code becomes a data URI (`xmlns` added); an address must start
+`https://`, `/` or `img/`. A preset carries it as `arrow: { icon, prev, width, height, color }`, set
+and taken back as one block in `applyBrand()`. A preset names the demo's copy under `img/icons/`,
+and `toCmsCss()` gives the copy panel the platform path from `cms-paths.js`. The `/static/brand-*/`
+paths are served on every dealer domain, and four were proved byte-identical from unrelated ones.
+The rule hides the engine's `svg` and draws on `::before`, which the arrow's grid centres. Use
+`scale(-1, 1)`, never `scaleX`: the generated-CSS lint wants lower-case function names. The panel
+rebuilds through `rebuild()` when the icon goes on or off, never from inside the field's own change
+event. `tests/builder.test.mjs` and the Reference recipe in `tests/recipes` hold it.
+
 **A tile can draw a second link under its card** (2026-11-06, BMW's and Porsche's used inventory).
 Its words are the slider's, `state.link2` ("Second link under each card" in The card folder; a
 preset's `link2`, set and taken back the way `rows` is), and `htmlFor()` hands them to every row.

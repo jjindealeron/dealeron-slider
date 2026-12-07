@@ -175,6 +175,17 @@
   // way `rows` is; htmlFor() hands them to every row. Up here because
   // htmlFor() reads it, and patterns.html leaves at `if (!stage) return`.
   const CARD_WORDS = ['link2', 'ctaClass'];
+  // The arrow's own icon (2026-12-07). The engine draws one chevron; an OEM
+  // that ships its own (Cadillac's and Hyundai's long thin one, Genesis's
+  // bold pair) is drawn by a per-slider rule cssFor() writes from these, so no
+  // engine file changes and no slider already live is touched. Slider-level
+  // like CARD_WORDS: a preset's `arrow` block sets them and another brand, or
+  // none, takes them back. arrowIcon is the NEXT arrow's icon - a URL or SVG
+  // code; arrowIconPrev, empty, mirrors it. arrowIconColor 'own' keeps the
+  // icon's own colours; anything else paints it in the Arrow colour knobs.
+  const ARROW_WORDS = ['arrowIcon', 'arrowIconPrev', 'arrowIconW', 'arrowIconH', 'arrowIconColor'];
+  // A preset's `arrow` block names them shortly; the state keeps the long names.
+  const ARROW_PRESET = { arrowIcon: 'icon', arrowIconPrev: 'prev', arrowIconW: 'width', arrowIconH: 'height', arrowIconColor: 'color' };
   const applyBrand = (id) => {
     const p = PATTERNS[state.pattern];
     const prevBrand = BRANDS[state.brand];
@@ -199,6 +210,11 @@
       if (b?.[k]) state[k] = b[k];
       else if (prevBrand?.[k]) state[k] = null;
     }
+    // The arrow icon, the same way, as one block: a preset that draws its own
+    // arrow sets every part of it (an unset part goes back to its default),
+    // and a brand without one takes the whole icon back off.
+    if (b?.arrow) for (const k of ARROW_WORDS) state[k] = b.arrow[ARROW_PRESET[k]] ?? null;
+    else if (prevBrand?.arrow) for (const k of ARROW_WORDS) state[k] = null;
     const undo = (s) => {
       if (!s) return;
       for (const k of Object.keys(s.looks?.[state.look] ?? {})) {
@@ -310,6 +326,8 @@
     state.moreHref = null;
     // The slider's card words (CARD_WORDS): null draws the card as it was.
     for (const k of CARD_WORDS) state[k] = null;
+    // No icon: the engine's own chevron.
+    for (const k of ARROW_WORDS) state[k] = null;
     state.label = null; // only renderLook overrides it — see the note there
     // The class this slider's CSS hangs off. Every snippet used to be
     // `.my-slider`, so a second slider pasted on the same page redefined the
@@ -570,6 +588,55 @@
   const patternOwnDefaults = () => Object.fromEntries(Object.entries(PATTERNS[state.pattern].props ?? {}).filter(([k]) => !k.startsWith('--dos-') && !k.startsWith('--cargo-')));
   const cssDefaults = () => (shared() ? { ...ENGINE_DEFAULTS, ...SHARED_DEFAULTS, ...LOOKS[state.look].settings, ...patternOwnDefaults() } : { ...ENGINE_DEFAULTS, ...patternOwnDefaults() });
 
+  // An arrow icon as the url() a rule can ship, or '' for anything else.
+  // Two shapes are taken. SVG code - what a designer copies out of a file or
+  // an icon library, Font Awesome's angle included - becomes a data URI, so
+  // nothing has to be uploaded; xmlns is added where the copy left it off,
+  // because an SVG image without it draws nothing. A URL is taken as an
+  // absolute address, a root path (/static/brand-cadillac/..., which every
+  // dealer domain serves - proved on four of them, 2026-12-07) or a demo image
+  // (img/..., mapped to its platform path for the copy panel by toCmsCss()).
+  // Quotes, brackets and backslashes are refused rather than escaped: none
+  // belongs in an icon address, and any could end the url() early.
+  const ICON_URL = /^(?:https?:\/\/|\/|img\/)[^\s"'()<>\\]+$/i;
+  const iconUrl = (v) => {
+    const s = String(v ?? '').trim();
+    if (!s) return '';
+    const at = s.search(/<svg[\s>]/i);
+    const end = s.toLowerCase().lastIndexOf('</svg>');
+    if (at >= 0 && end > at) {
+      let svg = s.slice(at, end + 6).replace(/\s+/g, ' ');
+      if (!/\sxmlns=/i.test(svg.slice(0, svg.indexOf('>')))) svg = svg.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    }
+    return ICON_URL.test(s) ? `url("${s}")` : '';
+  };
+  // The icon's box. px or em only, like every length the copy panel ships
+  // (rem is banned there); anything else falls back rather than ships.
+  // 1.25em is the engine's own chevron, 20px at a 16px body.
+  const ICON_LENGTH = /^(?:\d*\.)?\d+(?:px|em)$/;
+  const ICON_SIZE = '1.25em';
+  const iconLength = (v) => (ICON_LENGTH.test(String(v ?? '').trim()) && parseFloat(v) > 0 ? String(v).trim() : ICON_SIZE);
+  // The per-slider rule that swaps the engine's chevron for the icon. The
+  // engine's svg is hidden, not removed (the engine owns it and puts it back
+  // on nothing), and the icon is drawn on ::before, which the arrow's own
+  // `display: grid; place-items: center` already centres. Painted through a
+  // mask in currentcolor by default, so Arrow colour and its hover still draw
+  // it; 'own' paints the image itself, for a many-coloured icon. With no
+  // previous icon the next one is mirrored, which is how Cadillac's and
+  // Hyundai's sites draw theirs. `scale(-1, 1)`, not scaleX: the copy panel's
+  // stylelint wants function names in lower case.
+  const arrowIconCss = (sel) => {
+    const next = iconUrl(state.arrowIcon);
+    if (!next) return '';
+    const prev = iconUrl(state.arrowIconPrev);
+    const own = state.arrowIconColor === 'own';
+    const paint = own ? [`background: ${next} center / contain no-repeat;`] : ['background: currentcolor;', `mask: ${next} center / contain no-repeat;`];
+    const before = ['content: "";', `inline-size: ${iconLength(state.arrowIconW)};`, `block-size: ${iconLength(state.arrowIconH)};`, ...paint].map((d) => `  ${d}`).join('\n');
+    const flip = prev ? `${own ? 'background-image' : 'mask-image'}: ${prev};` : 'transform: scale(-1, 1);';
+    return [`${sel} .dos-arrow svg { display: none; }`, `${sel} .dos-arrow::before {\n${before}\n}`, `${sel} .dos-arrow--prev::before { ${flip} }`].join('\n');
+  };
+
   function cssFor(sel, preview) {
     const p = PATTERNS[state.pattern];
     const defaults = cssDefaults();
@@ -786,7 +853,7 @@
     // and a shared-look pattern at its defaults with nothing at all. Join only
     // what is there, or the rule ships with blank lines in it.
     const rootRule = [decls, font].filter(Boolean).join('\n');
-    return [rootRule ? `${sel}${ROOT} {\n${rootRule}\n}` : '', wrapDecls ? `${sel}-wrap {\n${wrapDecls}\n}` : '', pin, dots, body, gutter].filter(Boolean).join('\n\n');
+    return [rootRule ? `${sel}${ROOT} {\n${rootRule}\n}` : '', wrapDecls ? `${sel}-wrap {\n${wrapDecls}\n}` : '', pin, dots, arrowIconCss(sel), body, gutter].filter(Boolean).join('\n\n');
   }
 
   function htmlFor(cls) {
@@ -1133,6 +1200,17 @@
   // Both attributes: a <picture> puts its phone art in srcset, and a rewrite
   // that only knew about src= left that one pointing at the demo folder.
   const toCms = (html) => html.replace(/(src|srcset)="img\/([^"]+)"/g, (_, attr, rel) => `${attr}="${globalThis.CARGO.CMS?.[rel] ?? `#MISCPATH#${rel.split('/').pop()}`}"`);
+  // The same pass over the CSS, for the one image a rule carries: an arrow
+  // icon (arrowIconCss). A preset names the demo's copy so the preview can
+  // draw it; the copy panel ships the platform path that serves those bytes.
+  const toCmsCss = (css) => css.replace(/url\("img\/([^"]+)"\)/g, (_, rel) => `url("${globalThis.CARGO.CMS?.[rel] ?? `#MISCPATH#${rel.split('/').pop()}`}")`);
+  // And back: a platform path typed into the icon field that the demo holds a
+  // copy of is stored as that copy, so the preview draws it too.
+  const fromCms = (v) => {
+    const s = String(v ?? '').trim();
+    const hit = Object.entries(globalThis.CARGO.CMS ?? {}).find(([, path]) => path === s);
+    return hit ? `img/${hit[0]}` : s;
+  };
 
   // The pattern scripts used to go out here behind a readiness guard, pasted
   // into Body Section Bottom. Since 2026-09-14 they ship in the engine file
@@ -1227,7 +1305,7 @@
       const p = PATTERNS[id];
       // `js` is always empty since 2026-09-14: the pattern scripts ship in
       // the linked engine file. Kept in the shape so a caller reads one thing.
-      return { name: state.name, css: cssFor(`.${state.name}`), html: toCms(htmlFor(state.name)), js: '', pattern: p.label };
+      return { name: state.name, css: toCmsCss(cssFor(`.${state.name}`)), html: toCms(htmlFor(state.name)), js: '', pattern: p.label };
     },
     // The brands that carry values for a pattern or for its card, in the
     // order brands.js lists them. Read off the data, never a list of ids.
@@ -1781,7 +1859,7 @@
     // finished page contains - but Style Only is a raw-CSS field, so the CSS
     // part carries no <style> around it. The box is BUILT from these three, so
     // the button and the box cannot hand over different text.
-    state.cssText = cssFor(`.${state.name}`);
+    state.cssText = toCmsCss(cssFor(`.${state.name}`));
     state.htmlText = toCms(htmlFor(state.name));
     // No script part since 2026-09-14: a pattern's script ships in the linked
     // engine file (scripts/build-patterns.mjs). A site that pasted one before
@@ -2573,6 +2651,76 @@
     for (const [, cond, val] of `${p.css || ''}\n${LOOKS[state.look]?.css || ''}`.matchAll(/@media\s*\(([^)]+)\)[^{]*\{[^}]*--dos-arrow-size:\s*([^;}]+)/g)) {
       pane.note(colors, `This design also sets the arrow to ${val.trim()} at (${cond.trim()}), in its own CSS. The field above is the size everywhere else.`);
     }
+    // The arrow's own icon (ARROW_WORDS), for every pattern and every brand:
+    // what an OEM's site draws in place of the engine's chevron. The size and
+    // colour rows show only once there is an icon to size and colour, so the
+    // pane rebuilds when the field goes from empty to set and back.
+    const iconFlag = (b, v) => pane.flag(b, String(v ?? '').trim() && !iconUrl(v) ? 'Paste SVG code, or an address starting https://, / or img/.' : '');
+    const iconRow = (label, key, placeholder, note) => {
+      const row = pane.text(
+        colors,
+        label,
+        state[key] ?? '',
+        (v) => {
+          const had = !!state[key];
+          state[key] = fromCms(v) || null;
+          iconFlag(row, state[key]);
+          restyle();
+          if (had !== !!state[key]) rebuild(buildPanel);
+        },
+        { placeholder, note },
+      );
+      iconFlag(row, state[key]);
+    };
+    iconRow(
+      'Arrow icon',
+      'arrowIcon',
+      'the slider’s own chevron',
+      'The next arrow’s icon, in place of the slider’s own chevron: paste the SVG code, or the icon’s address (/static/brand-cadillac/icons/icon-chevron-right-white.svg, or https://…). A /static/ path the demo has no copy of draws on the dealer site, not in this preview. Empty draws the slider’s own.',
+    );
+    if (state.arrowIcon) {
+      iconRow(
+        'Previous arrow icon',
+        'arrowIconPrev',
+        'the next icon, mirrored',
+        'Empty mirrors the next arrow’s icon, the way Cadillac and Hyundai draw theirs. Give one where the site has a pair of its own, as Genesis does.',
+      );
+      for (const [label, key] of [
+        ['Icon width', 'arrowIconW'],
+        ['Icon height', 'arrowIconH'],
+      ]) {
+        const row = pane.length(
+          colors,
+          label,
+          state[key] ?? '',
+          (v) => {
+            state[key] = String(v ?? '').trim() || null;
+            pane.flag(row, state[key] && iconLength(state[key]) !== state[key] ? 'Needs a size in px or em, like 1.5em or 22px.' : '');
+            restyle();
+          },
+          {
+            placeholder: ICON_SIZE,
+            note: 'The icon’s own box inside the arrow button. Arrow size is the button around it, and the part you can click.',
+            fontPx: () => cardFontPx(false),
+            zero: '0.1px',
+          },
+        );
+      }
+      pane.list(
+        colors,
+        'Icon colour',
+        state.arrowIconColor === 'own' ? 'own' : 'arrow',
+        [
+          ['arrow', 'Arrow colour, above'],
+          ['own', 'The icon’s own colours'],
+        ],
+        (v) => {
+          state.arrowIconColor = v === 'own' ? 'own' : null;
+          restyle();
+        },
+        { note: 'Arrow colour draws the icon in the colours set above, hover included. The icon’s own colours keep what the file says, for an icon with more than one colour.' },
+      );
+    }
     // Only worth showing when there are dots to make room for - this is the
     // reserved strip they are drawn into, and shrinking it puts them on the
     // card text. A gallery fills that same strip with the thumb rail instead,
@@ -3207,7 +3355,26 @@
   // card style, with the wrong class name, and nothing on the page saying why.
   // Same shape as the content store, keyed by pattern for the same reason.
   const SKEY = 'dos-settings';
-  const SAVED = ['look', 'brand', 'perView', 'props', 'lookProps', 'data', 'hideDots', 'gutter', 'name', 'count', 'rows', 'rowGap', 'panes', ...WORDS, ...CARD_WORDS, 'dotsOver', 'dotsWere'];
+  const SAVED = [
+    'look',
+    'brand',
+    'perView',
+    'props',
+    'lookProps',
+    'data',
+    'hideDots',
+    'gutter',
+    'name',
+    'count',
+    'rows',
+    'rowGap',
+    'panes',
+    ...WORDS,
+    ...CARD_WORDS,
+    ...ARROW_WORDS,
+    'dotsOver',
+    'dotsWere',
+  ];
 
   // Same split as the slides: what is on screen is the session's, what is in
   // localStorage is what Keep was pressed on.
@@ -3394,6 +3561,18 @@
     // tabs, only plain strings. An empty string is a kept choice (no heading).
     if (PATTERNS[state.pattern].panes) for (const k of WORDS) if (typeof s[k] === 'string' && okStored(s[k])) state[k] = s[k];
     for (const k of CARD_WORDS) if (typeof s[k] === 'string' && s[k].trim() && okStored(s[k])) state[k] = s[k];
+    // The arrow icon cannot pass okStored(): SVG code is all angle brackets and
+    // quotes. It never lands in an attribute, though - only in a url() that
+    // iconUrl() builds and encodes - so each part is held to the gate that
+    // part ships through instead, and to a size no icon needs to exceed.
+    const iconOk = {
+      arrowIcon: (v) => !!iconUrl(v),
+      arrowIconPrev: (v) => !!iconUrl(v),
+      arrowIconW: (v) => iconLength(v) === v,
+      arrowIconH: (v) => iconLength(v) === v,
+      arrowIconColor: (v) => v === 'own',
+    };
+    for (const k of ARROW_WORDS) if (typeof s[k] === 'string' && s[k].length < 20000 && iconOk[k](s[k])) state[k] = s[k];
     if (Number.isInteger(s.count) && s.count >= 1 && s.count <= 16) state.count = s.count;
     // Clamped to the knob's own range, and only where stacking means anything:
     // a stored 2 must not survive onto a gallery, where the thumb strip counts
