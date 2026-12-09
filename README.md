@@ -426,24 +426,19 @@ replacement codes, per-OEM theming, and the ladder for each brand's model bar.
 /assets/shared/CustomHTMLFiles/Responsive/Apps/doSlider/
 ```
 
-**and it holds the four `do-slider.*` files, uploaded 2026-11-04.** Measured that day, cache-busted
-against `cadillacdemo1.dealeron.com` and `www.karlchevrolet.com`: all four answered 200,
-`last-modified` 19:03–19:04 GMT, and `do-slider.css`, `.js` and `.min.js` byte-identical to `dist/`
-at `b3f745b` (`.min.css` is re-minified by the platform, see below, and begins
-`.dos{--dos-per-view`).
+**and it holds the four `do-slider.*` files, uploaded 2026-12-09** (James, through Dreamweaver; the
+upload that added `dos-1800-N`). Measured that day, cache-busted against
+`cadillacdemo1.dealeron.com` and `www.karlchevrolet.com`: all four answered 200, `last-modified`
+18:45:57–18:45:58 GMT, and `do-slider.css`, `.js` and `.min.js` byte-identical to `dist/` at
+`e219d87` (`.min.css` is re-minified by the platform, see below, begins `.dos{--dos-per-view` and
+carries `dos-1800-6`).
 
-**Behind since 2026-11-05:** all four files need uploading again. The CSS moved three times (a model
-name takes its section's text colour, and so does the logo strip's bare arrow; the tabbed bar can
-draw a logo per tab and centre a short pane; centre mode), and on 2026-11-06 the JS too: the engine
-measures a slide's position from slide 0, so a percentage or `min()` peek centres its card, and the
-tabbed bar's script marks the cards beside the current one. Later that day the CSS again: card links
-draw their own focus ring, and a tab's label no longer wraps inside it; then both files, a tab row
-gives up spacing before type; then the CSS, a focused tab and the play buttons keep their whole
-ring, and a card's ring is a layer over its picture with 6px under the tile and wordmark names; then
-the CSS, a tile can draw a second link under its card; then the CSS, 6px under those names, and the
-tile's button can wear the platform's button classes; then the CSS, the tile's plate can stop part
-way down the picture (Volkswagen); then the CSS, an eighth card look, Photo with cutout (Alfa
-Romeo); then the CSS, the split card's name, copy and pill settings (Toyota Tabs v3).
+That upload also carried everything that had been waiting since the previous one (2026-11-04,
+`b3f745b`), behind from 2026-11-05: the CSS and JS changes from centre mode and a centred peek
+through the focus rings, the tab rows, the Volkswagen plate, the Photo with cutout look (Alfa Romeo)
+and the Toyota Tabs v3 split card settings. The 2026-11-04 files are kept off the server in
+`DO-Slide/doSlider-ftp-backup-2026-11-04/` beside this repo: putting those four back is the
+rollback.
 
 The folder before it, `…/Apps/dealeronSlider/`, held the same build as `dealeron-slider.*` for about
 an hour on 2026-11-04; all four of its files answered 404 the same afternoon.
