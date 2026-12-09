@@ -439,6 +439,32 @@
     --dos-per-view: 8;
   }
 }
+@media (min-width: 1800px) {
+  .dos-1800-1 {
+    --dos-per-view: 1;
+  }
+  .dos-1800-2 {
+    --dos-per-view: 2;
+  }
+  .dos-1800-3 {
+    --dos-per-view: 3;
+  }
+  .dos-1800-4 {
+    --dos-per-view: 4;
+  }
+  .dos-1800-5 {
+    --dos-per-view: 5;
+  }
+  .dos-1800-6 {
+    --dos-per-view: 6;
+  }
+  .dos-1800-7 {
+    --dos-per-view: 7;
+  }
+  .dos-1800-8 {
+    --dos-per-view: 8;
+  }
+}
 .dos-slide :is(.cargo-card, .cargo-model, .cargo-svc, .cargo-link):focus-visible {
   position: relative;
   outline: 0 !important;

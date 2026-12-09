@@ -324,6 +324,12 @@ preset against; `check-looks` clamps every preset against both grids (`TIER_BOX`
 Pick the grid before the brand: the clamp runs when the preset is applied. `tests/tiers.test.mjs`
 holds all of it.
 
+**A seventh tier, 1800 (since 2026-12-09).** `dos-1800-N`, in neither grid, for bars that add a card
+on big monitors (Sarah, from Alfa Romeo's bar). Named by width like 576 and 1400 — never `dos-xl-N`,
+which would read as Bootstrap 5's 1200. No container changes there (`TIER_BOX` keeps the 1400 box),
+`fullLadder()` fills it from the 1400 rung, and `restoreSettings()` does the same for a save that
+predates it, so no slider grows an 1800 class nobody chose.
+
 **CSS in JS template literals is linted too.** `scripts/lint-generated-css.mjs` runs the real
 generator (`cssFor`) and stylelints its output, so what is checked is what ships.
 `.stylelintrc.generated.json` turns off source-layout rules (the card CSS is deliberately compact)

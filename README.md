@@ -47,9 +47,11 @@ Every `[data-dos]` element initializes automatically. Slides-per-view is CSS, no
 Bootstrap 3's tiers — **768 / 992 / 1200**, the grid the storefronts run today — and since
 2026-09-15 `dos-576-N` and `dos-1400-N` on Bootstrap 5's two extra tiers, **576 / 1400**, named by
 their width because Bootstrap 5's letters mean different numbers (its `sm` is 576; ours is 768 and
-frozen). The three shared numbers mean the same thing in both grids, so one set of classes serves a
-site before and after the platform moves. One class per tier where the count changes; the engine's
-own default is one across, so `dos-xs-1` is never needed.
+frozen). Since 2026-12-09 `dos-1800-N` adds a wide-screen tier at **1800**, in neither grid (Alfa
+Romeo's bar breaks there), named by width for the same reason — never `dos-xl-N`. The three shared
+numbers mean the same thing in both grids, so one set of classes serves a site before and after the
+platform moves. One class per tier where the count changes; the engine's own default is one across,
+so `dos-xs-1` is never needed.
 
 Setting `--dos-per-view` by hand in a media query does the same thing and is what the classes are
 made of, but on a DealerOn page your CSS goes in the **Style Only** field as raw CSS — no `<style>`
@@ -201,9 +203,9 @@ the card half too, so a slider is mostly just its markup:
 
 Looks: `cargo-tile`, `cargo-vcard`, `cargo-wordmark`, `cargo-split`, `cargo-portrait`, `cargo-logo`,
 `cargo-location`. Columns: `dos-xs-N` / `dos-sm-N` / `dos-md-N` / `dos-lg-N` for N of 1–8, on
-Bootstrap 3's tiers, plus `dos-576-N` / `dos-1400-N` on Bootstrap 5's two extra tiers. Anything you
-change from a look's defaults goes in a short `<style>` block beside the markup — the builder writes
-only the differences.
+Bootstrap 3's tiers, plus `dos-576-N` / `dos-1400-N` on Bootstrap 5's two extra tiers and
+`dos-1800-N` on wide screens. Anything you change from a look's defaults goes in a short `<style>`
+block beside the markup — the builder writes only the differences.
 
 The card half is **generated** from the same look definitions the builder draws with
 (`scripts/build-cards.mjs` appends it behind a `/*! cards */` marker), so the file and the preview
