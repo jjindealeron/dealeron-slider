@@ -45,11 +45,12 @@
   // tier (720 / 960 / 1140) and has two tiers of its own, 576 (540px) and
   // 1400 (1320px). The builder's grid toggle picks one; presets are checked
   // against both. Bootstrap 3 has no rule at 576 or 1400, so there the box is
-  // what the tier below gives (fluid at 576, 1170 at 1400). Bootstrap 5's
+  // what the tier below gives (fluid at 576, 1170 at 1400). Neither has a
+  // container rule at 1800, the wide-screen rung, so it keeps the 1400 box. Bootstrap 5's
   // container pads 12px a side, not 15, so a 360px phone hands it 336.
   const TIER_BOX = {
-    bs3: { base: 330, 576: 546, 768: 750, 992: 970, 1200: 1170, 1400: 1170 },
-    bs5: { base: 336, 576: 540, 768: 720, 992: 960, 1200: 1140, 1400: 1320 },
+    bs3: { base: 330, 576: 546, 768: 750, 992: 970, 1200: 1170, 1400: 1170, 1800: 1170 },
+    bs5: { base: 336, 576: 540, 768: 720, 992: 960, 1200: 1140, 1400: 1320, 1800: 1320 },
   };
 
   // The vehicles each brand actually shows, from the cutouts in demo/img/oem.

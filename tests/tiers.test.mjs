@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser: b }) => {
 });
 
 test.describe('the column classes', () => {
-  test('the stylesheet ships all six tiers, the old four under their old names and numbers', async () => {
+  test('the stylesheet ships all seven tiers, the old four under their old names and numbers', async () => {
     // The shipped file, where a media block is one run of text: a class is
     // inside its tier if it appears between that min-width and the next `@`.
     const css = await readFile('dist/do-slider.min.css', 'utf8');
@@ -42,6 +42,8 @@ test.describe('the column classes', () => {
     // The two Bootstrap 5 tiers, named by width.
     assert.ok(inTier(576, 'dos-576-2', 2), 'dos-576-2 is not at 576');
     assert.ok(inTier(1400, 'dos-1400-6', 6), 'dos-1400-6 is not at 1400');
+    // The wide-screen tier (2026-12-09), named by width too.
+    assert.ok(inTier(1800, 'dos-1800-6', 6), 'dos-1800-6 is not at 1800');
     // Never Bootstrap 5's letters, which would mean a different width here.
     assert.doesNotMatch(css, /\.dos-xl-|\.dos-xxl-/, 'a second alphabet on the same element');
   });
@@ -50,7 +52,7 @@ test.describe('the column classes', () => {
     await pick(page, 'modelbar');
     const { html } = await copyParts(page);
     const cls = html.match(/class="[^"]*\bdos\b[^"]*"/)[0];
-    assert.doesNotMatch(cls, /dos-576-|dos-1400-/, `a new tier's class appeared on a slider nobody set it on: ${cls}`);
+    assert.doesNotMatch(cls, /dos-576-|dos-1400-|dos-1800-/, `a new tier's class appeared on a slider nobody set it on: ${cls}`);
     assert.match(cls, /dos-xs-2 dos-sm-3 dos-md-4 dos-lg-5/);
   });
 
@@ -75,6 +77,45 @@ test.describe('the column classes', () => {
       'the phone rung stopped applying under 576',
     );
     await page.click('.ui-widths button[data-w="1200"]');
+  });
+
+  test('a rung set on the 1800 tier reaches the copied markup, and a 1400 set by hand carries up to it', async () => {
+    await pick(page, 'modelbar');
+    const set = async (label, n) => {
+      const input = page.locator(`#wb-settings .tp-lblv:has(.tp-lblv_l:text-is("${label}")) input`).first();
+      await input.fill(String(n));
+      await input.press('Enter');
+      await page.waitForTimeout(400);
+    };
+    await set('Extra wide · 1800+', 6);
+    const cls = async () => (await copyParts(page)).html.match(/class="[^"]*\bdos\b[^"]*"/)[0];
+    assert.match(await cls(), /dos-lg-5 dos-1800-6/, 'the 1800 rung did not reach the markup');
+    // A save from before the tier existed: no 1800 key, a 1400 rung of 6.
+    await page.click('#wb-keep');
+    await page.evaluate(() => {
+      for (const k of Object.keys(localStorage)) {
+        let v;
+        try {
+          v = JSON.parse(localStorage.getItem(k) ?? 'null');
+        } catch {
+          continue;
+        }
+        const pv = v?.byPattern?.modelbar?.perView;
+        if (pv) {
+          pv[1400] = 6;
+          delete pv[1800];
+          localStorage.setItem(k, JSON.stringify(v));
+        }
+      }
+    });
+    await page.reload({ waitUntil: 'load' });
+    await stageReady(page);
+    await pick(page, 'modelbar');
+    const after = await cls();
+    assert.match(after, /dos-1400-6/, 'the saved 1400 rung did not come back');
+    assert.doesNotMatch(after, /dos-1800-/, 'an old save grew an 1800 class nobody chose');
+    await page.click('#wb-reset');
+    await page.waitForTimeout(300);
   });
 });
 

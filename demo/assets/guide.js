@@ -456,6 +456,7 @@
             ['dos-md-N', 'Cards across from 992px up.'],
             ['dos-lg-N', 'Cards across from 1200px up.'],
             ['dos-1400-N', 'Cards across from 1400px up — Bootstrap 5’s widest tier.'],
+            ['dos-1800-N', 'Cards across from 1800px up — a wide-screen tier in neither grid, for bars that add a card on big monitors (Alfa Romeo).'],
           ],
         )}
         <p class="g-sub">To change something about a card style, set the property from the table below on your own slider — you do not need to copy the whole style. The builder writes only what you
@@ -503,7 +504,7 @@
           'Style Only takes <strong>raw CSS</strong> — no <code>&lt;style&gt;</code> tags and no comments. A tag pasted into it is read as part of the first selector, so that rule is dropped and the settings it carried go with it, silently.',
           'Both engine files are shared — add them once per site, not once per slider. Several sliders on one page is fine and expected.',
           "Images, worked through. Every example photo the builder gives you is already a platform path and needs nothing uploading — a library photo copies out as <code>/static/industry-automotive/…</code> and a vehicle cutout as <code>/assets/stock/…</code>. Paste those exactly as they come; they resolve on any dealer domain. It is only when you replace one with <em>your own</em> upload that you write <code>#MISCPATH#</code>: upload <code>hero.jpg</code> to the site, then reference it as <code>#MISCPATH#hero.jpg</code>, and the platform expands that to the dealer's own uploads folder — <code>/uploads/&lt;dealer&gt;/hero.jpg</code> or wherever that site keeps them, which differs per dealer. Never type that folder yourself.",
-          'The platform is Bootstrap 3 today and is moving to Bootstrap 5. Both grids break at <strong>768 / 992 / 1200</strong>; Bootstrap 5 adds <strong>576</strong> and <strong>1400</strong>, and its container is a little narrower at every tier. The builder’s Grid select previews either. Match those widths so the strip flips where the page flips.',
+          'The platform is Bootstrap 3 today and is moving to Bootstrap 5. Both grids break at <strong>768 / 992 / 1200</strong>; Bootstrap 5 adds <strong>576</strong> and <strong>1400</strong>, and its container is a little narrower at every tier. <strong>1800</strong> is in neither grid: it only adds cards on a big screen. The builder’s Grid select previews either. Match those widths so the strip flips where the page flips.',
         ])}
       </section>
 

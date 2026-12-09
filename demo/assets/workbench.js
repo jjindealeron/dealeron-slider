@@ -30,24 +30,32 @@
   // Cadillac's live bar switches at 540 - which is a 576 rule, not a 768 one.
   // The three shared numbers mean the same thing in both grids; only the
   // letters differ, and the column classes keep ours (see build-cards.mjs).
-  const BPS = [576, 768, 992, 1200, 1400];
+  // 1800 is in neither grid: a wide-screen rung added 2026-12-09 (Sarah:
+  // Alfa Romeo's bar breaks at 1800). No container changes there, so it only
+  // ever says how many cards across on a big screen.
+  const BPS = [576, 768, 992, 1200, 1400, 1800];
   // The column class each tier emits: xs / sm / md / lg are the frozen
   // Bootstrap 3 names, the two Bootstrap 5 tiers are named by their width.
-  const TIER_CLASS = { base: 'xs', 576: '576', 768: 'sm', 992: 'md', 1200: 'lg', 1400: '1400' };
+  const TIER_CLASS = { base: 'xs', 576: '576', 768: 'sm', 992: 'md', 1200: 'lg', 1400: '1400', 1800: '1800' };
   // One vocabulary for the tiers. The panel used to say "phone / 768px and up"
   // while the preview's width buttons said "Phone / Tablet / Laptop / Desktop",
   // so the two halves of the same screen named the same tier differently and
   // neither said these were screen widths. Both read from here now.
-  const TIER_LABEL = { base: 'Phone · under 576', 576: 'Wide phone · 576+', 768: 'Tablet · 768+', 992: 'Laptop · 992+', 1200: 'Desktop · 1200+', 1400: 'Wide · 1400+' };
+  const TIER_LABEL = { base: 'Phone · under 576', 576: 'Wide phone · 576+', 768: 'Tablet · 768+', 992: 'Laptop · 992+', 1200: 'Desktop · 1200+', 1400: 'Wide · 1400+', 1800: 'Extra wide · 1800+' };
   // The width buttons are the same tiers by their SCREEN width, which is what
   // a media query asks. Derived from TIER_LABEL rather than typed out again,
   // so a renamed tier cannot end up called two things on one page.
-  const SCREEN = { 390: TIER_LABEL.base, 576: TIER_LABEL[576], 768: TIER_LABEL[768], 992: TIER_LABEL[992], 1200: TIER_LABEL[1200], 1400: TIER_LABEL[1400] };
-  // A ladder written for the four Bootstrap 3 tiers, filled out to six: the
-  // 576 rung is the phone's and the 1400 rung is the desktop's unless a
+  const SCREEN = { 390: TIER_LABEL.base, 576: TIER_LABEL[576], 768: TIER_LABEL[768], 992: TIER_LABEL[992], 1200: TIER_LABEL[1200], 1400: TIER_LABEL[1400], 1800: TIER_LABEL[1800] };
+  // A ladder written for the four Bootstrap 3 tiers, filled out to seven: the
+  // 576 rung is the phone's, the 1400 rung the desktop's and the 1800 rung the
+  // 1400's unless a
   // pattern, look or preset says otherwise, and a rung equal to the one below
   // emits no class, so an untouched slider ships exactly what it did before.
-  const fullLadder = (pv) => ({ ...pv, 576: pv[576] ?? pv.base, 1400: pv[1400] ?? pv[1200] });
+  const fullLadder = (pv) => {
+    const out = { ...pv, 576: pv[576] ?? pv.base, 1400: pv[1400] ?? pv[1200] };
+    out[1800] ??= out[1400];
+    return out;
+  };
   // Which platform grid the preview's container follows: 'bs3' (the
   // storefronts today) or 'bs5' (where the platform is going). A page
   // setting like the width - it says which site is being designed for, not
@@ -3524,6 +3532,10 @@
         // adding one would emit a column class the pattern never ships.
         if (state.perView[k] != null && Number.isInteger(n) && n >= 1 && n <= 8) state.perView[k] = n;
       }
+      // Saved before the 1800 rung existed: it follows the 1400 rung that was
+      // restored, not the look's default, or a 1400 set by hand would be undone
+      // above 1800 by a class nobody chose.
+      if (state.perView[1800] != null && !Number.isInteger(s.perView[1800])) state.perView[1800] = state.perView[1400];
     }
     // Only knobs the pattern still ships, or the engine's own --dos-* and the
     // shared card-font knob (the panel adds --dos-peek and --cargo-font with ??=
@@ -3800,7 +3812,7 @@
   // diagram of a slider: the type is unreadable, a 2px border is a hairline,
   // and a card that is 4px short of fitting looks fine. Under it, the preview
   // steps down a tier rather than carrying on shrinking.
-  const TIERS = [1400, 1200, 992, 768, 576, 390];
+  const TIERS = [1800, 1400, 1200, 992, 768, 576, 390];
   const FLOOR = 0.5;
 
   // The largest tier at or below the chosen one that the stage can show at the

@@ -50,6 +50,9 @@ const { LOOKS } = sandbox.CARGO;
 // about which grid it came from (2026-09-15, Steven: match Bootstrap 5).
 // .98 because max-width:767px and min-width:768px leave a dead zone at any
 // fractional viewport width — the same reason Bootstrap 4 and 5 use it.
+// 1800 is in neither grid: a wide-screen rung (2026-12-09, Sarah: Alfa Romeo's
+// own bar breaks at 1800), named by width for the same reason, never `xl`,
+// which is 1200 in Bootstrap 5.
 const TIERS = [
   ['xs', null],
   ['576', 576],
@@ -57,6 +60,7 @@ const TIERS = [
   ['md', 992],
   ['lg', 1200],
   ['1400', 1400],
+  ['1800', 1800],
 ];
 const MAX_COLS = 8;
 
