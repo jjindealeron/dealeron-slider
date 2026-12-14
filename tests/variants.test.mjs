@@ -500,7 +500,7 @@ test.describe('the tabbed bar moves and spaces like the live one', () => {
     // The platform's classes, so the site's theme sizes and colours both -
     // and not one hex for them in the copied CSS.
     assert.match(html, /<h2 class="h1 cargo-title">View Our Lineup<\/h2>/);
-    assert.match(html, /<p class="cargo-more"><a class="btn btn-cta btn-lg" href="\/searchnew\.aspx">Explore All New Inventory<\/a><\/p>/);
+    assert.match(html, /<p class="cargo-more"><a class="btn btn-cta btn-lg" href="\/searchnew\.aspx"[^>]*\bdata-dotagging-element-subtype="cta_button"[^>]*>Explore All New Inventory<\/a><\/p>/);
     assert.doesNotMatch(css, /#006dc7/i, "Chevrolet's blue is the theme's to supply; the snippet must name the token, not the hex");
     assert.doesNotMatch(css, /cargo-title \{[^}]*(font-size|font-weight|color)/, 'the heading rule sizes or colours the heading over the theme');
     assert.doesNotMatch(css, /\.btn/, 'the snippet restyles the platform button');

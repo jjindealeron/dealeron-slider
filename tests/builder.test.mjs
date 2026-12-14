@@ -448,7 +448,7 @@ test.describe('the pasted block on a hostile host page', () => {
     assert.equal(await editorField(), 1, 'the slide editor offers no address for the second link');
     const p = await copyParts(page);
     const cards = [...p.html.matchAll(/<a class="cargo-card" href="([^"]+)"/g)].map((x) => x[1]);
-    const links = [...p.html.matchAll(/<a class="cargo-link" href="([^"]+)" aria-label="([^"]+)">([^<]+)<\/a>/g)];
+    const links = [...p.html.matchAll(/<a class="cargo-link" href="([^"]+)" aria-label="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
     assert.ok(cards.length >= 4 && links.length === cards.length, `${links.length} second links for ${cards.length} cards`);
     links.forEach((l, i) => assert.equal(l[1], cards[i].replace('/searchnew.aspx', '/searchused.aspx'), `card ${i}: the second link is not the card's used search`));
     assert.match(links[0][2], /^Pre-Owned \S/, 'the second link is not named with its model after its words');
