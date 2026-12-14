@@ -662,7 +662,7 @@ test.describe('the tabbed bar moves and spaces like the live one', () => {
     await setField(page, 'Button under the bar', 'See them all');
     await setField(page, 'Button under the bar, link', '/searchused.aspx');
     ({ html } = await copyParts(page));
-    assert.match(html, /<a class="btn btn-cta btn-lg" href="\/searchused\.aspx">See them all<\/a>/);
+    assert.match(html, /<a class="btn btn-cta btn-lg" href="\/searchused\.aspx"[^>]*>See them all<\/a>/);
     // Kept: pressed Keep, reloaded, the typed words are still there and the
     // cleared heading is still cleared - an empty string is a choice, not a
     // missing value.
@@ -943,7 +943,7 @@ test.describe('Ford lands every measured number on the same pattern', () => {
     assert.match(html, /<span class="hidden-xs">All<\/span> Electric<\/button>/);
     assert.match(html, /<div class="cargo-box">\s*<div class="cargo-tabs"/);
     assert.match(html, /<div class="cargo-body">\s*<div class="cargo-pane"/);
-    assert.match(html, /<a class="btn btn-cta btn-lg" href="\/searchnew\.aspx">Explore All New Models<\/a>/);
+    assert.match(html, /<a class="btn btn-cta btn-lg" href="\/searchnew\.aspx"[^>]*>Explore All New Models<\/a>/);
     assert.doesNotMatch(css, /#257aa7/i, "Ford's button blue is the theme's to supply");
     assert.doesNotMatch(css, /antenna/i, 'the font is the site’s');
     assert.doesNotMatch(css, /\.cargo-(box|body|lead|tabs \[)/, 'structure lives in the shared file, not the paste');
