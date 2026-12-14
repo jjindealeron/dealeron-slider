@@ -247,7 +247,7 @@ test.describe('the demo describes what it is actually showing', () => {
     await box.fill('/new-inventory/index.htm');
     await page.waitForTimeout(250);
     const done = await copyParts(page);
-    assert.match(done.html, /<a href="\/new-inventory\/index\.htm"><img/, 'the link never reached the markup');
+    assert.match(done.html, /<a href="\/new-inventory\/index\.htm"[^>]*\bdata-dotagging-link-url="\/new-inventory\/index\.htm"[^>]*><img/, 'the link never reached the markup');
     // An inline <a> would take the host page's leading, the same trap the
     // caption and the tab strip are guarded against - and the rule that
     // prevents it is structure, in the shared stylesheet, not in the paste.

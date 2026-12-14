@@ -324,6 +324,15 @@ preset against; `check-looks` clamps every preset against both grids (`TIER_BOX`
 Pick the grid before the brand: the clamp runs when the preset is applied. `tests/tiers.test.mjs`
 holds all of it.
 
+**Every copied link carries GA4 tagging (since 2026-12-14).** `tagLinks()` in `workbench.js` runs
+over the finished markup after `toCms()`, on both copy paths (the Copy buttons and `renderSnippet`
+for the Brands page), and reproduces replacer.dealeron.us (the design team's Custom Content Tagger,
+a Blazor Server app behind the login with no API) attribute for attribute and in its order.
+`tests/ga4.test.mjs` holds replacer's own output for each kind of link; if replacer changes, paste
+its new output there. The one deliberate difference: a card photo is `alt=""`, so `creative-name`
+takes the card's name where replacer would leave it empty. The preview is not tagged; only what is
+copied.
+
 **A seventh tier, 1800 (since 2026-12-09).** `dos-1800-N`, in neither grid, for bars that add a card
 on big monitors (Sarah, from Alfa Romeo's bar). Named by width like 576 and 1400 — never `dos-xl-N`,
 which would read as Bootstrap 5's 1200. No container changes there (`TIER_BOX` keeps the 1400 box),

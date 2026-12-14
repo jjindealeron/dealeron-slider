@@ -1212,6 +1212,57 @@
   // icon (arrowIconCss). A preset names the demo's copy so the preview can
   // draw it; the copy panel ships the platform path that serves those bytes.
   const toCmsCss = (css) => css.replace(/url\("img\/([^"]+)"\)/g, (_, rel) => `url("${globalThis.CARGO.CMS?.[rel] ?? `#MISCPATH#${rel.split('/').pop()}`}")`);
+  // GA4 tagging on every link the copy panel hands over (2026-12-14). The
+  // design team tags custom content with replacer.dealeron.us (Custom Content
+  // Tagger), a Blazor Server app behind the company login with no API, so the
+  // builder cannot call it; this reproduces its output instead, attribute for
+  // attribute and in its order, and tests/ga4.test.mjs holds it to replacer's
+  // own output for the same markup. Its rules, read off that output:
+  //   an <img> inside         media_interaction / image + media-type, creative-name = alt
+  //   a btn class             cta_interaction / cta_button
+  //   anything else           cta_interaction / hyperlink (tel: links too)
+  //   SRP with a query        search, element-type search_tool
+  //   target=_blank, tel:     redirect, element-type body
+  //   everything else         open, element-type body
+  // and no element-order. One deliberate difference: a card's photo is alt=""
+  // (its name is the text under it, and a reader should not hear it twice), so
+  // where replacer would write creative-name="" this writes the card's name -
+  // GA4 then says which vehicle was clicked. With replacer's Bootstrap 5 switch
+  // on it tags nothing; these are its default (Bootstrap 3) results.
+  // One pass over the finished markup, like toCms, so no producer can add a
+  // link this misses. A link that already carries dotagging is left alone.
+  const SRP_FILE = /^search(?:new|used|all|certified)?\.aspx$/i;
+  const srpWithQuery = (href) => {
+    const s = href.trim().split('#')[0];
+    const q = s.indexOf('?');
+    return q >= 0 && SRP_FILE.test(s.slice(0, q).split('/').pop() ?? '') && /^[^=]+=/.test(s.slice(q + 1));
+  };
+  const attrIn = (attrs, name) => attrs.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1];
+  const textOf = (html) =>
+    html
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/"/g, '&quot;');
+  const tagLinks = (html) =>
+    html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/g, (whole, attrs, inner) => {
+      if (/\sdata-dotagging-/i.test(attrs)) return whole;
+      const href = attrIn(attrs, 'href') ?? '';
+      const img = inner.match(/<img\b[^>]*>/i)?.[0];
+      const btn = /(^|\s)btn(\s|$)/.test(attrIn(attrs, 'class') ?? '');
+      const search = srpWithQuery(href);
+      const result = search ? 'search' : /^_blank$/i.test(attrIn(attrs, 'target') ?? '') || /^tel:/i.test(href) ? 'redirect' : 'open';
+      const head = ` data-dotagging-product-name="Website|Custom Content" data-dotagging-element-type="${search ? 'search_tool' : 'body'}" data-dotagging-event-action-result="${result}"`;
+      const url = ` data-dotagging-link-url="${href}"`;
+      let tags;
+      if (img) {
+        const name = inner.match(/<(\w+)\b[^>]*\sclass="[^"]*\bcargo-name\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/)?.[2];
+        const creative = attrIn(img, 'alt') || (name != null ? textOf(name) : '') || attrIn(attrs, 'aria-label') || textOf(inner);
+        tags = `${head}${url} data-dotagging-element-subtype="image" data-dotagging-event="media_interaction" data-dotagging-media-type="image" data-dotagging-creative-name="${creative}"`;
+      } else if (btn) tags = `${head} data-dotagging-element-subtype="cta_button"${url} data-dotagging-event="cta_interaction"`;
+      else tags = `${head}${url} data-dotagging-element-subtype="hyperlink" data-dotagging-event="cta_interaction"`;
+      return `<a${attrs}${tags}>${inner}</a>`;
+    });
   // And back: a platform path typed into the icon field that the demo holds a
   // copy of is stored as that copy, so the preview draws it too.
   const fromCms = (v) => {
@@ -1279,6 +1330,8 @@
   // uses, so an example there cannot drift from the same example here.
   globalThis.CARGO = Object.assign(globalThis.CARGO || {}, {
     PATTERNS,
+    // The copy panel's GA4 pass, for tests/ga4.test.mjs.
+    tagLinks,
     // Exported so scripts/lint-generated-css.mjs can read the engine's real
     // .dos block and fail if this copy has drifted from it.
     ENGINE_DEFAULTS,
@@ -1313,7 +1366,7 @@
       const p = PATTERNS[id];
       // `js` is always empty since 2026-09-14: the pattern scripts ship in
       // the linked engine file. Kept in the shape so a caller reads one thing.
-      return { name: state.name, css: toCmsCss(cssFor(`.${state.name}`)), html: toCms(htmlFor(state.name)), js: '', pattern: p.label };
+      return { name: state.name, css: toCmsCss(cssFor(`.${state.name}`)), html: tagLinks(toCms(htmlFor(state.name))), js: '', pattern: p.label };
     },
     // The brands that carry values for a pattern or for its card, in the
     // order brands.js lists them. Read off the data, never a list of ids.
@@ -1868,7 +1921,7 @@
     // part carries no <style> around it. The box is BUILT from these three, so
     // the button and the box cannot hand over different text.
     state.cssText = toCmsCss(cssFor(`.${state.name}`));
-    state.htmlText = toCms(htmlFor(state.name));
+    state.htmlText = tagLinks(toCms(htmlFor(state.name)));
     // No script part since 2026-09-14: a pattern's script ships in the linked
     // engine file (scripts/build-patterns.mjs). A site that pasted one before
     // then removes it when the shared files are re-uploaded, or the tabs are

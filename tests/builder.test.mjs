@@ -448,7 +448,7 @@ test.describe('the pasted block on a hostile host page', () => {
     assert.equal(await editorField(), 1, 'the slide editor offers no address for the second link');
     const p = await copyParts(page);
     const cards = [...p.html.matchAll(/<a class="cargo-card" href="([^"]+)"/g)].map((x) => x[1]);
-    const links = [...p.html.matchAll(/<a class="cargo-link" href="([^"]+)" aria-label="([^"]+)">([^<]+)<\/a>/g)];
+    const links = [...p.html.matchAll(/<a class="cargo-link" href="([^"]+)" aria-label="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
     assert.ok(cards.length >= 4 && links.length === cards.length, `${links.length} second links for ${cards.length} cards`);
     links.forEach((l, i) => assert.equal(l[1], cards[i].replace('/searchnew.aspx', '/searchused.aspx'), `card ${i}: the second link is not the card's used search`));
     assert.match(links[0][2], /^Pre-Owned \S/, 'the second link is not named with its model after its words');
@@ -996,7 +996,13 @@ test.describe('what a designer types cannot break the markup', () => {
     // became a second attribute. Grepping the escaped text for onmouseover
     // would be the wrong check: it is still in there, as &quot;-escaped
     // characters inside the value, which is exactly what safe looks like.
-    assert.match((await copyParts(page)).html, /<a class="btn btn-cta btn-lg" href="[^"]*">[^<]*<\/a>/, 'something the designer typed escaped the href attribute');
+    // Since 2026-12-14 the GA4 tagging follows the href; nothing else may, and
+    // its link-url carries the same escaped value, so it cannot open a hole of
+    // its own.
+    const tagged = (await copyParts(page)).html;
+    assert.match(tagged, /<a class="btn btn-cta btn-lg" href="[^"]*"(?: data-dotagging-[a-z-]+="[^"]*")+>[^<]*<\/a>/, 'something the designer typed escaped the href attribute');
+    const [, h, url] = /<a class="btn btn-cta btn-lg" href="([^"]*)"[^>]*\sdata-dotagging-link-url="([^"]*)"/.exec(tagged) ?? [];
+    assert.equal(url, h, 'the GA4 link-url is not the escaped href');
 
     // And a script URL is refused outright rather than escaped and shipped.
     for (const bad of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'java\tscript:alert(1)', 'data:text/html,<script>alert(1)</script>', '//evil.example.com/new']) {
